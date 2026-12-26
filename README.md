@@ -17,7 +17,9 @@ Open http://localhost:8000. A guest token is created automatically; sign up or l
 Copy `.env.example` to `.env`, export the variables (or use `uvicorn main:app --env-file .env`, installing python-dotenv if needed). An OpenAI-compatible Gemini endpoint is supported. Configure the key as an environment secret, never commit it. Without a key or if the provider fails, Genie explicitly uses a deterministic search planner. The safety rules run independently of the LLM. The LLM proposes structured search parameters; application code validates them and dispatches the registered tools. Unsupported model guesses cannot silently add arbitrary filters.
 
 ### Test user / MCP
-Create a fresh test user (no fixed shared credentials):
+For a clean, isolated evaluation session, use guest mode or the token API below. A deliberately public sandbox account is seeded on startup: `demo@twiggy.example` / `TwiggyDemo2026!` (shared demo only, never use personal information in it). Users can also sign up with their own credentials.
+
+Create a fresh test user:
 ```bash
 curl -X POST http://localhost:8000/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanut"],"city":"Hyderabad","budget":500}'
 ```
