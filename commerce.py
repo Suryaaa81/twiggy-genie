@@ -2,14 +2,19 @@
 import hashlib, hmac, json, math, os, secrets, sqlite3, time
 from pathlib import Path
 from contextlib import contextmanager
+import re
 
 ROOT = Path(__file__).parent
 RESTAURANTS = {r["id"]:r for r in json.loads((ROOT/"data/restaurants.json").read_text())}
 DISHES = {d["id"]:d for d in json.loads((ROOT/"data/dishes.json").read_text())}
 CITY = {"Bengaluru":(12.9716,77.5946),"Mumbai":(19.076,72.8777),"Delhi":(28.6139,77.209),"Hyderabad":(17.385,78.4867),"Chennai":(13.0827,80.2707),"Pune":(18.5204,73.8567)}
 DB = os.getenv("DB_PATH", str(ROOT/"twiggy.db"))
+class ClosingConnection(sqlite3.Connection):
+    def __exit__(self,exc_type,exc,traceback):
+        try:return super().__exit__(exc_type,exc,traceback)
+        finally:self.close()
 def connection():
-    c=sqlite3.connect(DB, timeout=15); c.row_factory=sqlite3.Row
+    c=sqlite3.connect(DB, timeout=15,factory=ClosingConnection); c.row_factory=sqlite3.Row
     return c
 @contextmanager
 def transaction():
@@ -20,6 +25,7 @@ def transaction():
         c.rollback(); raise
     finally: c.close()
 def init():
+    with connection() as db:db.execute("PRAGMA journal_mode=WAL")
     with transaction() as c:
         c.executescript("""
         CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,password TEXT,profile TEXT NOT NULL);
@@ -28,6 +34,8 @@ def init():
         CREATE TABLE IF NOT EXISTS carts(user_id TEXT NOT NULL,dish_id TEXT NOT NULL,quantity INTEGER NOT NULL,PRIMARY KEY(user_id,dish_id));
         CREATE TABLE IF NOT EXISTS previews(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,snapshot TEXT NOT NULL,expires REAL NOT NULL,used INTEGER DEFAULT 0,extra_confirm INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,snapshot TEXT NOT NULL,created REAL NOT NULL,cancelled INTEGER DEFAULT 0);
+        CREATE INDEX IF NOT EXISTS orders_user ON orders(user_id,created);
+        CREATE INDEX IF NOT EXISTS previews_user ON previews(user_id,expires);
         """)
 def digest(s): return hashlib.sha256(s.encode()).hexdigest()
 def password_hash(password,salt=None):
@@ -37,10 +45,12 @@ def normalize_allergen(x):
     x=x.lower().strip().replace(" ","_").replace("-","_")
     return {"peanuts":"peanut","tree_nuts":"tree_nut","nuts":"tree_nut","milk":"dairy","eggs":"egg","prawn":"shellfish","prawns":"shellfish","shrimp":"shellfish"}.get(x,x)
 def profile(p):
-    diet=p.get("diet","veg").lower()
+    diet=str(p.get("diet","veg")).lower()
+    diet={"vegetarian":"veg","non-veg":"nonveg","non-vegetarian":"nonveg","eggetarian":"eggetarian"}.get(diet,diet)
     if diet=="egg": diet="eggetarian"
     if diet not in {"veg","jain","eggetarian","nonveg"}: raise ValueError("Invalid diet")
-    city=p.get("city","Hyderabad")
+    city=str(p.get("city","Hyderabad"))
+    city={"bangalore":"Bengaluru","bombay":"Mumbai","new delhi":"Delhi"}.get(city.lower(),city)
     city=next((x for x in CITY if x.lower()==city.lower()),None)
     if not city: raise ValueError("Unsupported city")
     budget=float(p.get("budget",500))
@@ -55,9 +65,9 @@ def issue(c,uid):
     return token
 def create_user(p,email=None,password=None):
     p=profile(p); uid=secrets.token_hex(12)
-    if email:
+    if email is not None:
         email=email.strip().lower()
-        if "@" not in email or len(password or "")<8: raise ValueError("Email and password (at least 8 characters) required")
+        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",email) or not 8<=len(password or "")<=256: raise ValueError("Valid email and password (8–256 characters) required")
     with transaction() as c:
         try: c.execute("INSERT INTO users VALUES(?,?,?,?)",(uid,email,password_hash(password) if password else None,json.dumps(p)))
         except sqlite3.IntegrityError: raise ValueError("Email already registered")
@@ -99,6 +109,10 @@ def safe_dish(d,p):
     return {**d,"eta_minutes":eta(d,p),"restaurant_name":RESTAURANTS[d["restaurant_id"]]["name"],"city":p["city"]}
 def search_restaurants(p,query="",cuisine="",veg=None,diet=None,max_price=None,min_rating=0,max_eta=None,spice_level=None,allergens=None,restaurant_id=None,limit=12,max_spice=None,**kwargs):
     max_price=kwargs.get("price",max_price); max_eta=kwargs.get("delivery_eta",max_eta)
+    if diet is not None and diet not in {"veg","jain","eggetarian","nonveg"}:raise ValueError("Invalid diet filter")
+    if max_price is not None and (not math.isfinite(max_price) or max_price<0):raise ValueError("Invalid maximum price")
+    if max_eta is not None and max_eta<0:raise ValueError("Invalid maximum ETA")
+    if not 0<=min_rating<=5:raise ValueError("Invalid minimum rating")
     query=query.lower().strip()
     found=[]
     for d in DISHES.values():
@@ -108,6 +122,7 @@ def search_restaurants(p,query="",cuisine="",veg=None,diet=None,max_price=None,m
         if query and not any(query in x.lower() for x in (d["name"],r["name"],r["cuisine"])): continue
         if cuisine and cuisine.lower() not in r["cuisine"].lower():continue
         if veg is True and d["veg_type"]!="veg":continue
+        if kwargs.get("veg_type") and d["veg_type"]!=kwargs["veg_type"]:continue
         if max_price is not None and d["price"]>max_price:continue
         if min(d["rating"],r["rating"])<min_rating:continue
         if max_eta is not None and eta(d,p)>max_eta:continue
@@ -127,6 +142,14 @@ def cart(c,uid,p):
     return {"items":items,"total":sum(x["subtotal"] for x in items),"eta_minutes":max((x["eta_minutes"] for x in items),default=0)}
 def view_cart(uid,p):
     with connection() as c:return cart(c,uid,p)
+def get_cart_policy(uid):
+    with connection() as db:
+        row=db.execute("SELECT policy FROM cart_policy WHERE user_id=?",(uid,)).fetchone()
+        return json.loads(row["policy"]) if row else {}
+
+def revoke_token(token):
+    with transaction() as db:db.execute("DELETE FROM tokens WHERE hash=?",(digest(token),))
+
 def set_cart_policy(uid,effective,max_total=None,max_eta=None,max_spice=None):
     """Only server-side chat orchestration sets temporary per-order constraints."""
     policy={"diet":effective["diet"],"allergens":effective["allergens"],"max_total":max_total,"max_eta":max_eta,"max_spice":max_spice}
@@ -148,23 +171,31 @@ def check_cart_policy(db,uid,p,snapshot):
         if policy["max_spice"] is not None and item["spice_level"]>policy["max_spice"]:
             raise ValueError("That dish is spicier than requested.")
 
+def saved_profile(db,uid):
+    row=db.execute("SELECT profile FROM users WHERE id=?",(uid,)).fetchone()
+    if not row:raise ValueError("User no longer exists")
+    return json.loads(row["profile"])
+
 def add_to_cart(uid,p,dish_id,quantity=1,replace=False,remove=False):
     d=DISHES.get(dish_id)
     if not d: raise ValueError("Dish not found")
     if quantity<0 or quantity>100 or int(quantity)!=quantity: raise ValueError("Quantity must be 0–100")
     if not remove and quantity and not allowed(d,p):raise ValueError("Dish violates diet, allergen, city or restaurant availability rules")
     with transaction() as c:
+        saved=saved_profile(c,uid)
+        if not remove and quantity and not allowed(d,saved):raise ValueError("Dish violates current profile or restaurant availability")
         old=c.execute("SELECT quantity FROM carts WHERE user_id=? AND dish_id=?",(uid,dish_id)).fetchone()
         new=0 if remove or quantity==0 else quantity if replace else quantity+(old["quantity"] if old else 0)
         if new>100:raise ValueError("Quantity limit exceeded")
         if new:c.execute("INSERT INTO carts VALUES(?,?,?) ON CONFLICT(user_id,dish_id) DO UPDATE SET quantity=excluded.quantity",(uid,dish_id,new))
         else:c.execute("DELETE FROM carts WHERE user_id=? AND dish_id=?",(uid,dish_id))
         c.execute("DELETE FROM previews WHERE user_id=? AND used=0",(uid,))
-        snapshot=cart(c,uid,p)
-        check_cart_policy(c,uid,p,snapshot)
+        snapshot=cart(c,uid,saved)
+        check_cart_policy(c,uid,saved,snapshot)
         return snapshot
 def preview_order(uid,p,high_value_confirmed=False):
     with transaction() as c:
+        p=saved_profile(c,uid)
         snapshot=cart(c,uid,p)
         if not snapshot["items"]:raise ValueError("Cart is empty")
         check_cart_policy(c,uid,p,snapshot)
@@ -177,6 +208,7 @@ def preview_order(uid,p,high_value_confirmed=False):
         return {**snapshot,"confirmation_id":cid,"expires_in_seconds":600,"requires_extra_confirmation":snapshot["total"]>2000 and not high_value_confirmed,"over_default_budget":snapshot["total"]>p["budget"]}
 def place_order(uid,p,confirmation_id,confirm_high_value=False):
     with transaction() as c:
+        p=saved_profile(c,uid)
         row=c.execute("SELECT * FROM previews WHERE id=? AND user_id=?",(confirmation_id,uid)).fetchone()
         if not row or row["used"] or row["expires"]<time.time():raise ValueError("Valid, unused confirmation id required")
         current=cart(c,uid,p)
