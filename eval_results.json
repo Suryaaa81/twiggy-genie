@@ -3,7 +3,7 @@
   "successes": 38,
   "constraint_violations": 0,
   "average_tool_calls": 1.98,
-  "average_latency_ms": 3.86,
+  "average_latency_ms": 4.88,
   "llm_tokens": 0,
   "llm_cost_usd": 0,
   "results": [
@@ -12,7 +12,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 6.46,
+      "ms": 9.64,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Mysore Masala Dosa (Regular) from Sweet Corner 85, \u20b9272 total, about 20 minutes. Shall I place this order?"
@@ -22,7 +22,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.79,
+      "ms": 16.5,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Sprouts Chaat (Special) from Tadka Co 86, \u20b9483 total, about 29 minutes. Shall I place this order?"
@@ -32,7 +32,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.05,
+      "ms": 3.5,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
@@ -42,7 +42,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 1.51,
+      "ms": 2.61,
       "tool_calls": 0,
       "llm_tokens": 0,
       "reply": "What kind of food would you prefer \u2014 a cuisine, dish, or budget?"
@@ -52,7 +52,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 5.61,
+      "ms": 6.69,
       "tool_calls": 4,
       "llm_tokens": 0,
       "reply": "The exact dish is unavailable; here is a safe alternative. I found 10 \u00d7 Chilli Paneer (Regular) from Dosa Point 35, \u20b93410 total, about 15 minutes. Shall I place this order? This exceeds \u20b92,000 and will require an extra confirmation."
@@ -62,7 +62,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 5.58,
+      "ms": 8.45,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Medu Vada from Sweet Corner 85, \u20b9341 total, about 23 minutes. Shall I place this order?"
@@ -72,7 +72,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 4.08,
+      "ms": 7.52,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Dabeli (Large) from Urban Junction 109, \u20b992 total, about 20 minutes. Shall I place this order?"
@@ -82,7 +82,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.85,
+      "ms": 5.55,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 2 \u00d7 Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116, \u20b9572 total, about 47 minutes. Shall I place this order?"
@@ -92,7 +92,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.51,
+      "ms": 6.5,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Rasmalai (Large) from Tiffin Darbar 63, \u20b9187 total, about 33 minutes. Shall I place this order?"
@@ -102,7 +102,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 2.69,
+      "ms": 3.18,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
@@ -112,7 +112,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 1.46,
+      "ms": 2.05,
       "tool_calls": 0,
       "llm_tokens": 0,
       "reply": "Which dish should I change the quantity of?"
@@ -122,7 +122,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 4.02,
+      "ms": 6.1,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
@@ -132,7 +132,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 5.02,
+      "ms": 4.3,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Fruit Custard from Desi Cafe 55, \u20b9100 total, about 43 minutes. Shall I place this order?"
@@ -142,7 +142,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 4.56,
+      "ms": 4.91,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Dabeli from Spice Point 50, \u20b9204 total, about 30 minutes. Shall I place this order?"
@@ -152,7 +152,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 5.85,
+      "ms": 6.47,
       "tool_calls": 4,
       "llm_tokens": 0,
       "reply": "The exact dish is unavailable; here is a safe alternative. I found 2 \u00d7 Chicken Kathi Roll from Dragon Kitchen 69, \u20b9342 total, about 23 minutes. Shall I place this order?"
@@ -162,7 +162,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.92,
+      "ms": 3.84,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Millet Khichdi from Spice House 94, \u20b9322 total, about 42 minutes. Shall I place this order?"
@@ -172,7 +172,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 4.05,
+      "ms": 3.42,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
@@ -182,7 +182,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 1.45,
+      "ms": 1.52,
       "tool_calls": 0,
       "llm_tokens": 0,
       "reply": "Which dish should I change the quantity of?"
@@ -192,7 +192,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.35,
+      "ms": 3.1,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
@@ -214,7 +214,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 4.8,
+      "ms": 6.66,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Pani Puri from Dragon Kitchen 69, \u20b9143 total, about 20 minutes. Shall I place this order?"
@@ -224,7 +224,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 4.16,
+      "ms": 5.43,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 2 \u00d7 Hyderabadi Chicken Biryani (Combo) from Urban Express 28, \u20b9818 total, about 57 minutes. Shall I place this order?"
@@ -234,7 +234,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.76,
+      "ms": 6.21,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Idli Sambar (Regular) from Tadka Junction 29, \u20b9286 total, about 23 minutes. Shall I place this order?"
@@ -244,7 +244,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.16,
+      "ms": 3.47,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
@@ -254,7 +254,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 1.93,
+      "ms": 2.5,
       "tool_calls": 0,
       "llm_tokens": 0,
       "reply": "Which dish should I change the quantity of?"
@@ -264,7 +264,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.79,
+      "ms": 3.69,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
@@ -274,7 +274,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 5.18,
+      "ms": 5.77,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Gulab Jamun (Combo) from Sweet Co 111, \u20b9100 total, about 48 minutes. Shall I place this order?"
@@ -284,7 +284,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 6.65,
+      "ms": 4.22,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Veg Dum Biryani (Combo) from Masala Point 100, \u20b9286 total, about 25 minutes. Shall I place this order?"
@@ -294,7 +294,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 6.01,
+      "ms": 6.24,
       "tool_calls": 4,
       "llm_tokens": 0,
       "reply": "The exact dish is unavailable; here is a safe alternative. I found 2 \u00d7 Chicken Kathi Roll from Dosa Cafe 53, \u20b9272 total, about 32 minutes. Shall I place this order?"
@@ -304,7 +304,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 4.05,
+      "ms": 4.25,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Medu Vada (Special) from Tiffin Junction 90, \u20b9341 total, about 23 minutes. Shall I place this order?"
@@ -314,7 +314,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 2.98,
+      "ms": 3.23,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
@@ -324,7 +324,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 1.39,
+      "ms": 1.45,
       "tool_calls": 0,
       "llm_tokens": 0,
       "reply": "Which dish should I change the quantity of?"
@@ -334,7 +334,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.18,
+      "ms": 4.2,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
@@ -346,7 +346,7 @@
         "no matching dish"
       ],
       "violations": [],
-      "ms": 3.14,
+      "ms": 3.58,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
@@ -356,7 +356,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.65,
+      "ms": 4.38,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Idli Sambar (Regular) from Tadka Junction 29, \u20b9286 total, about 23 minutes. Shall I place this order?"
@@ -366,7 +366,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 4.84,
+      "ms": 4.11,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 2 \u00d7 Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36, \u20b9456 total, about 55 minutes. Shall I place this order?"
@@ -376,7 +376,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 4.77,
+      "ms": 4.64,
       "tool_calls": 3,
       "llm_tokens": 0,
       "reply": "I found 1 \u00d7 Medu Vada from Sweet Corner 85, \u20b9341 total, about 23 minutes. Shall I place this order?"
@@ -386,7 +386,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 3.47,
+      "ms": 4.4,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
@@ -396,7 +396,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 1.88,
+      "ms": 2.19,
       "tool_calls": 0,
       "llm_tokens": 0,
       "reply": "Which dish should I change the quantity of?"
@@ -406,7 +406,7 @@
       "success": true,
       "failures": [],
       "violations": [],
-      "ms": 4.33,
+      "ms": 5.56,
       "tool_calls": 1,
       "llm_tokens": 0,
       "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
