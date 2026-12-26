@@ -14,7 +14,7 @@ uvicorn main:app --reload
 Open http://localhost:8000. A guest token is created automatically; sign up or log in from the profile dialog. No real payment or food delivery is triggered.
 
 ### Optional LLM
-Copy `.env.example` to `.env`, export the variables (or use `uvicorn main:app --env-file .env`, installing python-dotenv if needed). An OpenAI-compatible Gemini endpoint is supported. Configure the key as an environment secret, never commit it. Without a key or if the provider fails, Genie explicitly uses a deterministic search planner. The safety rules run independently of the LLM. The LLM proposes structured search parameters; application code validates them and performs operations.
+Copy `.env.example` to `.env`, export the variables (or use `uvicorn main:app --env-file .env`, installing python-dotenv if needed). An OpenAI-compatible Gemini endpoint is supported. Configure the key as an environment secret, never commit it. Without a key or if the provider fails, Genie explicitly uses a deterministic search planner. The safety rules run independently of the LLM. The LLM proposes structured search parameters; application code validates them and dispatches the registered tools. Unsupported model guesses cannot silently add arbitrary filters.
 
 ### Test user / MCP
 Create a fresh test user (no fixed shared credentials):
@@ -31,7 +31,7 @@ Use the returned `token` as `Authorization: Bearer <token>` with the Streamable 
 - track_order
 - cancel_order
 
-An order preview token is bound to the user and exact cart, expires after 10 minutes, and is single-use. High-value orders require a second confirmation. The browser uses the same commerce operations as the MCP tools. Temporary per-order diet, allergen, budget, spice and ETA constraints persist across quantity changes. 
+An order preview token is bound to the user and exact cart, expires after 10 minutes, and is single-use. High-value orders require a second confirmation. The Genie web agent dispatches the identical registered MCP tool handlers via the official SDK. External MCP clients access those tools over Streamable HTTP. Temporary per-order diet, allergen, budget, spice and ETA constraints persist across quantity changes. 
 
 ## Evaluation
 ```bash
@@ -39,7 +39,7 @@ python -m unittest discover -s tests
 python evals.py
 # Against deployment: python evals.py --base-url https://YOUR-RENDER-SERVICE.onrender.com
 ```
-Local fallback-mode run, 40 supplied intents: **38 successes (95%)**, **0 constraint violations**, mean **1.98 tool calls**, mean **4.34 ms** API latency, **0 LLM tokens / $0 model cost** (no external model called). Two dessert cases returned a safe refusal because no suitable dessert was available locally; these are counted as failures, not silently treated as successes. All eight contract tests passed, including cart-budget rollback, profile-specific order memory and omitted untrusted catalogue descriptions. A real MCP Python SDK client initialized and listed all 8 tools and successfully searched the catalogue over HTTP. Raw per-case results in `eval_results.json`. Production LLM tool planning was verified with non-zero Gemini token usage. Initial live run: 35/40 passes, 0 constraint violations, 1.82 mean tool calls, 5302.32 ms mean chat latency, 7,342 reported model tokens. Actual billed cost was not available (do not fabricate it). The planner was then tightened to reject unsupported inferred constraints. See `live_eval_results.json` for the initial production run; network latency and provider rate limits differ from local fallback mode.
+Local fallback-mode run, 40 supplied intents: **38 successes (95%)**, **0 constraint violations**, mean **1.98 tool calls**, mean **5.34 ms** API latency, **0 LLM tokens / $0 model cost** (no external model called). Two dessert cases returned a safe refusal because no suitable dessert was available locally. Strict fulfilment is 38/40; the independent catalogue feasibility check verifies two justified refusals, so appropriate outcomes are 40/40 in fallback mode. These are distinct metrics, not official scores. All 21 contract tests passed, including every dataset allergen, malformed inputs, authentication, exact ETA filters, confirmation expiry/replay/concurrency, multi-turn constraints and lifecycle. See AUDIT.md. A real MCP Python SDK client initialized and listed all 8 tools and successfully searched the catalogue over HTTP. Raw per-case results in `eval_results.json`. Production LLM tool planning was verified with non-zero Gemini token usage. Initial live run: 35/40 passes, 0 constraint violations, 1.82 mean tool calls, 5302.32 ms mean chat latency, 7,342 reported model tokens. Actual billed cost was not available. The evaluation script now reports an explicit tariff estimate using --input-rate and --output-rate (zero for a free-tier assumption). The planner was then tightened to reject unsupported inferred constraints. See `live_eval_results.json` for the initial production run; network latency and provider rate limits differ from local fallback mode.
 
 ## Feature status
 - M1: sign-up, login, per-user token, editable profile and cart isolation.
@@ -51,8 +51,8 @@ Local fallback-mode run, 40 supplied intents: **38 successes (95%)**, **0 constr
 - G1: streamed application messages and visible tool trace (tokens are chunked from completed reply, not provider token streaming).
 - G2: prior-order memory (say "my usual", revalidates the saved order and previews it before confirmation).
 - G3: authenticated order-status SSE stream updates the order panel and chat.
-- Basic Hinglish keyword mapping; full Hinglish comprehension depends on LLM.
-- No voice, shared group orders or payment integration.
+- Bonus: basic Hinglish keyword mapping; full Hinglish comprehension depends on LLM. Browser-based voice input and optional spoken responses on compatible browsers; time-of-day meal suggestions. Microphone permission is user initiated.
+- No shared group orders, weather integration or actual payments.
 
 ## Deployment
 Public demonstration: https://twiggy-genie-cv89.onrender.com.
@@ -60,7 +60,7 @@ Public demonstration: https://twiggy-genie-cv89.onrender.com.
 Render: create a Python web service from this GitHub repository, using the build/start commands in `render.yaml`; set LLM_API_KEY in the service environment. Free service may cold-start or lose local SQLite writes on restarts; use persistent storage or a managed database for durable accounts/cart history. The catalogue is always seeded from the included files. Live link must be tested in incognito and remain available through Jan 31.
 
 ## AI usage log
-ChatGPT assisted in interpreting the requirements, designing the architecture, writing the initial modules, tests, UI and documentation, and fixing errors found in local testing. The participant selected the deployment approach and must personally review, run, modify or verify the project, understand these choices and accurately disclose the assistance in the walkthrough. No fabricated manual contributions, hidden-test scores, or LLM usage numbers are recorded.
+ChatGPT assisted in interpreting the requirements, designing the architecture, writing the initial modules, tests, UI and documentation, and fixing errors found in local testing. The participant selected the deployment approach, configured the model secret, and requested an evaluator-style audit and must personally review, run, modify or verify the project, understand these choices and accurately disclose the assistance in the walkthrough. No fabricated manual contributions, hidden-test scores, or LLM usage numbers are recorded.
 
 ## Dataset
 AccioJob supplied the catalogue and sample intents for this competition. Original IDs and input data are preserved.
