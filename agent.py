@@ -121,7 +121,7 @@ def chat(uid,p,text,history=None,pending=None):
         if not query and proposal and not broad and not restaurant:
             query=proposal
         proposed_cuisine=str(a.get("cuisine","")).lower().strip()
-        if not cuisine and proposed_cuisine and proposed_cuisine in t:
+        if not cuisine and proposed_cuisine in {r["cuisine"].lower() for r in c.RESTAURANTS.values()} and proposed_cuisine in t:
             cuisine=proposed_cuisine
         # A model can help with informal wording for quantity, price and ETA.
         def positive_int(value,maximum):
