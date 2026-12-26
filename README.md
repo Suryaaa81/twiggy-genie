@@ -1,68 +1,138 @@
 # Twiggy Genie
 
-An AI-assisted food-ordering sandbox for India AI Open 2026 (AI Engineer, Build). Genie searches the supplied catalogue, respects user profiles, shows a cart preview and places simulated orders only after confirmation.
+Twiggy Genie is a conversational food-ordering assistant developed for the AccioJob India AI Open 2026, AI Engineer Build track.
 
-## Run locally
-Python 3.12 recommended.
+The idea is simple: let people find food using natural language instead of scrolling through a long menu. Genie understands preferences like budget, diet, allergies and delivery time, finds suitable dishes from the given catalogue, and asks for confirmation before placing a simulated order.
+
+**Participant:** Surya Kiran Kandukuri  
+**Live demo:** https://twiggy-genie-cv89.onrender.com
+
+## What it can do
+
+- Search 120 restaurants and 3,000 dishes using natural-language requests.
+- Filter results by city, diet, allergies, price, rating and estimated delivery time.
+- Create accounts, save preferences and keep each user's cart and orders separate.
+- Add dishes, change quantities, make substitutions and show the total before ordering.
+- Require explicit confirmation before placing an order, with an additional confirmation for high-value orders.
+- Track and cancel simulated orders, and repeat a previous order after validating current preferences.
+- Support basic Hinglish queries, browser-based voice input and visible tool activity.
+
+Try a query like **"Find spicy vegetarian food under ₹300 without peanuts"** or **"300 ke andar teekha veg khana bina moongfali."**
+
+This is a sandbox using the supplied catalogue, not a real food-delivery service.
+
+## Tech stack
+
+| Component | Technology |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python, FastAPI |
+| AI | Gemini via an OpenAI-compatible endpoint |
+| Tool integration | Official MCP SDK (Streamable HTTP) |
+| Database | SQLite |
+| Deployment | Render |
+
+The LLM suggests structured search parameters. The application validates those parameters and dispatches MCP tools. Dietary restrictions, allergy checks and order confirmation are enforced in the backend, not left to the model. A deterministic planner provides a fallback if the LLM is unavailable.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design.
+
+## Getting started
+
+Python 3.12 is recommended.
+
 ```bash
 python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
 # Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
-Open http://localhost:8000. A guest token is created automatically; sign up or log in from the profile dialog. No real payment or food delivery is triggered.
 
-### Optional LLM
-Copy `.env.example` to `.env`, export the variables (or use `uvicorn main:app --env-file .env`, installing python-dotenv if needed). An OpenAI-compatible Gemini endpoint is supported. Configure the key as an environment secret, never commit it. Without a key or if the provider fails, Genie explicitly uses a deterministic search planner. The safety rules run independently of the LLM. The LLM proposes structured search parameters; application code validates them and dispatches the registered tools. Unsupported model guesses cannot silently add arbitrary filters.
+Open http://localhost:8000. Guest mode works without signing up. To enable Gemini locally, copy `.env.example` to `.env`, set `LLM_API_KEY` and use environment variables or `uvicorn main:app --env-file .env` (install python-dotenv if needed). Never commit an API key.
 
-### Test user / MCP
-For a clean, isolated evaluation session, use guest mode or the token API below. A deliberately public sandbox account is seeded on startup: `demo@twiggy.example` / `TwiggyDemo2026!` (shared demo only, never use personal information in it). Users can also sign up with their own credentials.
+### Demo account
 
-Create a fresh test user:
+- Email: `demo@twiggy.example`
+- Password: `TwiggyDemo2026!`
+
+This is a shared public test account. Use guest mode or sign up for an isolated session. Do not enter personal information in the shared account.
+
+## MCP integration
+
+The official MCP SDK exposes eight tools over Streamable HTTP:
+
+| Tool | Purpose |
+|---|---|
+| `search_restaurants` | Find matching restaurants and dishes |
+| `get_menu` | Fetch restaurant menu |
+| `add_to_cart` | Add or update a dish |
+| `view_cart` | View current cart |
+| `preview_order` | Preview before confirming |
+| `place_order` | Submit a confirmed order |
+| `track_order` | Check simulated order status |
+| `cancel_order` | Cancel an order |
+
+Create an isolated evaluator token:
+
 ```bash
 curl -X POST http://localhost:8000/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanut"],"city":"Hyderabad","budget":500}'
 ```
-Use the returned `token` as `Authorization: Bearer <token>` with the Streamable HTTP MCP endpoint `http://localhost:8000/mcp`. In MCP Inspector choose Streamable HTTP and add the Authorization header. The SDK exposes exactly eight tools:
-- search_restaurants
-- get_menu
-- add_to_cart
-- view_cart
-- preview_order
-- place_order
-- track_order
-- cancel_order
 
-An order preview token is bound to the user and exact cart, expires after 10 minutes, and is single-use. High-value orders require a second confirmation. The Genie web agent dispatches the identical registered MCP tool handlers via the official SDK. External MCP clients access those tools over Streamable HTTP. Temporary per-order diet, allergen, budget, spice and ETA constraints persist across quantity changes. 
+Connect MCP Inspector using Streamable HTTP at `http://localhost:8000/mcp` and provide the returned token in the `Authorization: Bearer <token>` header. The deployed endpoint is https://twiggy-genie-cv89.onrender.com/mcp.
 
-## Evaluation
+The web agent uses the same registered MCP handlers as external clients. Order preview tokens expire after 10 minutes, are single-use and are bound to the authenticated user and exact cart. Cart edits preserve temporary diet, allergen, budget, spice and ETA constraints.
+
+## Evaluation and testing
+
 ```bash
 python -m unittest discover -s tests
 python evals.py
-# Against deployment: python evals.py --base-url https://YOUR-RENDER-SERVICE.onrender.com
+python evals.py --base-url https://twiggy-genie-cv89.onrender.com
 ```
-Local fallback-mode run, 40 supplied intents: **38 successes (95%)**, **0 constraint violations**, mean **1.98 tool calls**, mean **5.34 ms** API latency, **0 LLM tokens / $0 model cost** (no external model called). Two dessert cases returned a safe refusal because no suitable dessert was available locally. Strict fulfilment is 38/40; the independent catalogue feasibility check verifies two justified refusals, so appropriate outcomes are 40/40 in fallback mode. These are distinct metrics, not official scores. All 21 contract tests passed, including every dataset allergen, malformed inputs, authentication, exact ETA filters, confirmation expiry/replay/concurrency, multi-turn constraints and lifecycle. See AUDIT.md. A real MCP Python SDK client initialized and listed all 8 tools and successfully searched the catalogue over HTTP. Raw per-case results in `eval_results.json`. Production LLM tool planning was verified with non-zero Gemini token usage. Initial live run: 35/40 passes, 0 constraint violations, 1.82 mean tool calls, 5302.32 ms mean chat latency, 7,342 reported model tokens. Actual billed cost was not available. The evaluation script now reports an explicit tariff estimate using --input-rate and --output-rate (zero for a free-tier assumption). The planner was then tightened to reject unsupported inferred constraints. See `live_eval_results.json` for the initial production run; network latency and provider rate limits differ from local fallback mode.
 
-## Feature status
-- M1: sign-up, login, per-user token, editable profile and cart isolation.
-- M2: dataset, search, menus, city/diet/allergen/price/rating/ETA filters, carts and simulated status progression.
-- M3: official SDK streamable HTTP, bearer authentication, typed tool schemas, confirmation token.
-- M4: conversational search, cart preview, explicit yes, quantity changes, basic substitution, clarification. Optional LLM structured search, deterministic fallback.
-- M5: server-side diet and allergen enforcement, closed restaurant restrictions, high-value second confirmation, prompt injection defence (raw descriptions are never exposed to the LLM), one-use preview.
-- M6: reproducible evaluation on all 40 examples.
-- G1: streamed application messages and visible tool trace (tokens are chunked from completed reply, not provider token streaming).
-- G2: prior-order memory (say "my usual", revalidates the saved order and previews it before confirmation).
-- G3: authenticated order-status SSE stream updates the order panel and chat.
-- Bonus: basic Hinglish keyword mapping; full Hinglish comprehension depends on LLM. Browser-based voice input and optional spoken responses on compatible browsers; time-of-day meal suggestions. Microphone permission is user initiated.
-- No shared group orders, weather integration or actual payments.
+### Final results
 
-## Deployment
-Public demonstration: https://twiggy-genie-cv89.onrender.com.
+| Metric | Local fallback | Live deployment |
+|---|---:|---:|
+| Supplied intent scenarios | 40 | 40 |
+| Direct fulfillments | 38 | 38 |
+| Justified refusals | 2 | 2 |
+| Appropriate outcomes | 40/40 | 40/40 |
+| Constraint violations | 0 | 0 |
+| Mean API/chat latency | 5.34 ms | 5,490.22 ms |
+| Mean tool calls | 1.98 | 2.00 |
+| Reported LLM tokens | 0 | 7,886 |
 
-Render: create a Python web service from this GitHub repository, using the build/start commands in `render.yaml`; set LLM_API_KEY in the service environment. Free service may cold-start or lose local SQLite writes on restarts; use persistent storage or a managed database for durable accounts/cart history. The catalogue is always seeded from the included files. Live link must be tested in incognito and remain available through Jan 31.
+All 21 automated contract tests passed. The two refusals were requests for desserts that could not be satisfied safely under the specified conditions in the supplied catalogue. Direct fulfillment was 95%; appropriate outcomes including those verified refusals were 100%. These are project self-test results, not official competition marks.
 
-## AI usage log
-ChatGPT assisted in interpreting the requirements, designing the architecture, writing the initial modules, tests, UI and documentation, and fixing errors found in local testing. The participant selected the deployment approach, configured the model secret, and requested an evaluator-style audit and must personally review, run, modify or verify the project, understand these choices and accurately disclose the assistance in the walkthrough. No fabricated manual contributions, hidden-test scores, or LLM usage numbers are recorded.
+- [Local evaluation results](eval_results.json)
+- [Final production evaluation results](final_live_eval_results.json)
+- [Evaluation and guardrail audit](AUDIT.md)
+- [Walkthrough guide](WALKTHROUGH.md)
 
-## Dataset
-AccioJob supplied the catalogue and sample intents for this competition. Original IDs and input data are preserved.
+The initial production run is preserved in `live_eval_results.json` for comparison. Model costs are configurable estimates, not verified billing amounts.
+
+## Project structure
+
+```text
+main.py              API routes, authentication and MCP registration
+agent.py             Conversation, model planner and fallback
+commerce.py          Catalogue, cart, safety rules and order lifecycle
+static/index.html    Web interface
+data/                Supplied restaurants, dishes and sample intents
+tests/               Automated contract tests
+evals.py             Evaluation runner
+render.yaml          Deployment configuration
+```
+
+## Deployment and limitations
+
+The project is deployed as a single Python web service using Render. Environment configuration is in `render.yaml` and `.env.example`. The free hosting plan can cold-start and reset local SQLite data, so persistent database storage would be needed for a long-running production service.
+
+Delivery time is an estimate, using optional coordinates or city-centre coordinates rather than live traffic. Order status updates use authenticated SSE. The application streams completed messages in chunks, not provider token-level streaming. Voice input depends on browser support. Shared group orders, weather integration and real payments are outside the current scope.
+
+## Development notes
+
+This is my AccioJob competition project. I selected the deployment approach, configured the Gemini API access and directed the evaluation and improvement process. I used ChatGPT extensively as a development assistant for understanding the requirements, designing the architecture, implementing the application, writing tests, debugging and preparing documentation. The repository includes the actual test reports and design decisions so the implementation can be reviewed and reproduced.
+
+The restaurant catalogue and sample intents were supplied by AccioJob for the challenge. Their original identifiers and data are preserved.
