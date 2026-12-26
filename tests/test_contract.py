@@ -54,4 +54,25 @@ class Contract(unittest.TestCase):
         self.assertIsNone(self.tool(self.a,"place_order",{"confirmation_id":prev["confirmation_id"],"confirm_high_value":True}))
         prev=self.tool(self.a,"preview_order",{"high_value_confirmed":True})
         self.assertIsNotNone(self.tool(self.a,"place_order",{"confirmation_id":prev["confirmation_id"],"confirm_high_value":True}))
+    def test_request_budget_survives_followup(self):
+        h={"Authorization":"Bearer "+self.a}
+        r=self.client.post("/api/chat",headers=h,json={"message":"vegetarian food under 300"}).json()
+        self.assertTrue(r.get("pending"))
+        total=r["cart"]["total"]
+        # Set a strict cap equal to the current cart to exercise rollback.
+        uid,p=c.authenticate(self.a);c.set_cart_policy(uid,p,max_total=total)
+        self.assertIsNone(self.tool(self.a,"add_to_cart",{"dish_id":r["cart"]["items"][0]["id"],"quantity":1}))
+        self.assertEqual(self.tool(self.a,"view_cart")["total"],total)
+    def test_memory_requires_confirmation(self):
+        h={"Authorization":"Bearer "+self.a}
+        d=next(d for d in c.DISHES.values() if c.allowed(d,self.p))
+        self.tool(self.a,"add_to_cart",{"dish_id":d["id"]});prev=self.tool(self.a,"preview_order")
+        order=self.tool(self.a,"place_order",{"confirmation_id":prev["confirmation_id"]})
+        self.assertTrue(order)
+        r=self.client.post("/api/chat",headers=h,json={"message":"my usual"}).json()
+        self.assertTrue(r.get("pending"));self.assertFalse(r.get("order"));self.assertEqual(r["cart"]["items"][0]["id"],d["id"])
+    def test_catalogue_untrusted_descriptions_omitted(self):
+        res=self.tool(self.a,"search_restaurants",{})
+        self.assertTrue(res["restaurants"])
+        self.assertTrue(all("description" not in r for r in res["restaurants"]))
 if __name__=="__main__":unittest.main()
