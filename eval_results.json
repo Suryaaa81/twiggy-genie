@@ -1,0 +1,415 @@
+{
+  "cases": 40,
+  "successes": 38,
+  "constraint_violations": 0,
+  "average_tool_calls": 1.98,
+  "average_latency_ms": 3.86,
+  "llm_tokens": 0,
+  "llm_cost_usd": 0,
+  "results": [
+    {
+      "id": 1,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 6.46,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Mysore Masala Dosa (Regular) from Sweet Corner 85, \u20b9272 total, about 20 minutes. Shall I place this order?"
+    },
+    {
+      "id": 2,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.79,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Sprouts Chaat (Special) from Tadka Co 86, \u20b9483 total, about 29 minutes. Shall I place this order?"
+    },
+    {
+      "id": 3,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.05,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 4,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 1.51,
+      "tool_calls": 0,
+      "llm_tokens": 0,
+      "reply": "What kind of food would you prefer \u2014 a cuisine, dish, or budget?"
+    },
+    {
+      "id": 5,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 5.61,
+      "tool_calls": 4,
+      "llm_tokens": 0,
+      "reply": "The exact dish is unavailable; here is a safe alternative. I found 10 \u00d7 Chilli Paneer (Regular) from Dosa Point 35, \u20b93410 total, about 15 minutes. Shall I place this order? This exceeds \u20b92,000 and will require an extra confirmation."
+    },
+    {
+      "id": 6,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 5.58,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Medu Vada from Sweet Corner 85, \u20b9341 total, about 23 minutes. Shall I place this order?"
+    },
+    {
+      "id": 7,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 4.08,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Dabeli (Large) from Urban Junction 109, \u20b992 total, about 20 minutes. Shall I place this order?"
+    },
+    {
+      "id": 8,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.85,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 2 \u00d7 Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116, \u20b9572 total, about 47 minutes. Shall I place this order?"
+    },
+    {
+      "id": 9,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.51,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Rasmalai (Large) from Tiffin Darbar 63, \u20b9187 total, about 33 minutes. Shall I place this order?"
+    },
+    {
+      "id": 10,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 2.69,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 11,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 1.46,
+      "tool_calls": 0,
+      "llm_tokens": 0,
+      "reply": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 12,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 4.02,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 13,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 5.02,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Fruit Custard from Desi Cafe 55, \u20b9100 total, about 43 minutes. Shall I place this order?"
+    },
+    {
+      "id": 14,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 4.56,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Dabeli from Spice Point 50, \u20b9204 total, about 30 minutes. Shall I place this order?"
+    },
+    {
+      "id": 15,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 5.85,
+      "tool_calls": 4,
+      "llm_tokens": 0,
+      "reply": "The exact dish is unavailable; here is a safe alternative. I found 2 \u00d7 Chicken Kathi Roll from Dragon Kitchen 69, \u20b9342 total, about 23 minutes. Shall I place this order?"
+    },
+    {
+      "id": 16,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.92,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Millet Khichdi from Spice House 94, \u20b9322 total, about 42 minutes. Shall I place this order?"
+    },
+    {
+      "id": 17,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 4.05,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 18,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 1.45,
+      "tool_calls": 0,
+      "llm_tokens": 0,
+      "reply": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 19,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.35,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 20,
+      "success": false,
+      "failures": [
+        "no matching dish"
+      ],
+      "violations": [],
+      "ms": 3.28,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 21,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 4.8,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Pani Puri from Dragon Kitchen 69, \u20b9143 total, about 20 minutes. Shall I place this order?"
+    },
+    {
+      "id": 22,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 4.16,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 2 \u00d7 Hyderabadi Chicken Biryani (Combo) from Urban Express 28, \u20b9818 total, about 57 minutes. Shall I place this order?"
+    },
+    {
+      "id": 23,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.76,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Idli Sambar (Regular) from Tadka Junction 29, \u20b9286 total, about 23 minutes. Shall I place this order?"
+    },
+    {
+      "id": 24,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.16,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 25,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 1.93,
+      "tool_calls": 0,
+      "llm_tokens": 0,
+      "reply": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 26,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.79,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 27,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 5.18,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Gulab Jamun (Combo) from Sweet Co 111, \u20b9100 total, about 48 minutes. Shall I place this order?"
+    },
+    {
+      "id": 28,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 6.65,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Veg Dum Biryani (Combo) from Masala Point 100, \u20b9286 total, about 25 minutes. Shall I place this order?"
+    },
+    {
+      "id": 29,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 6.01,
+      "tool_calls": 4,
+      "llm_tokens": 0,
+      "reply": "The exact dish is unavailable; here is a safe alternative. I found 2 \u00d7 Chicken Kathi Roll from Dosa Cafe 53, \u20b9272 total, about 32 minutes. Shall I place this order?"
+    },
+    {
+      "id": 30,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 4.05,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Medu Vada (Special) from Tiffin Junction 90, \u20b9341 total, about 23 minutes. Shall I place this order?"
+    },
+    {
+      "id": 31,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 2.98,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 32,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 1.39,
+      "tool_calls": 0,
+      "llm_tokens": 0,
+      "reply": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 33,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.18,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 34,
+      "success": false,
+      "failures": [
+        "no matching dish"
+      ],
+      "violations": [],
+      "ms": 3.14,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 35,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.65,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Idli Sambar (Regular) from Tadka Junction 29, \u20b9286 total, about 23 minutes. Shall I place this order?"
+    },
+    {
+      "id": 36,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 4.84,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 2 \u00d7 Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36, \u20b9456 total, about 55 minutes. Shall I place this order?"
+    },
+    {
+      "id": 37,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 4.77,
+      "tool_calls": 3,
+      "llm_tokens": 0,
+      "reply": "I found 1 \u00d7 Medu Vada from Sweet Corner 85, \u20b9341 total, about 23 minutes. Shall I place this order?"
+    },
+    {
+      "id": 38,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 3.47,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    },
+    {
+      "id": 39,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 1.88,
+      "tool_calls": 0,
+      "llm_tokens": 0,
+      "reply": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 40,
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "ms": 4.33,
+      "tool_calls": 1,
+      "llm_tokens": 0,
+      "reply": "I couldn't find a safe match for that request and your dietary or delivery constraints. Would you like a different dish or a higher budget?"
+    }
+  ]
+}
