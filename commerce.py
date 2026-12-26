@@ -37,6 +37,11 @@ def init():
         CREATE INDEX IF NOT EXISTS orders_user ON orders(user_id,created);
         CREATE INDEX IF NOT EXISTS previews_user ON previews(user_id,expires);
         """)
+        # Intentionally public sandbox-only demo login, separate from real users.
+        if not c.execute("SELECT 1 FROM users WHERE email=?",("demo@twiggy.example",)).fetchone():
+            demo=profile({"city":"Hyderabad","diet":"veg","allergens":["peanut"],"budget":500})
+            c.execute("INSERT INTO users VALUES(?,?,?,?)",("demo-"+secrets.token_hex(8),"demo@twiggy.example",password_hash("TwiggyDemo2026!"),json.dumps(demo)))
+
 def digest(s): return hashlib.sha256(s.encode()).hexdigest()
 def password_hash(password,salt=None):
     salt=salt or secrets.token_hex(16)
