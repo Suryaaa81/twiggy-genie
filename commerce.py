@@ -24,6 +24,7 @@ def init():
         c.executescript("""
         CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,password TEXT,profile TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY,user_id TEXT NOT NULL,expires REAL NOT NULL);
+        CREATE TABLE IF NOT EXISTS cart_policy(user_id TEXT PRIMARY KEY,policy TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS carts(user_id TEXT NOT NULL,dish_id TEXT NOT NULL,quantity INTEGER NOT NULL,PRIMARY KEY(user_id,dish_id));
         CREATE TABLE IF NOT EXISTS previews(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,snapshot TEXT NOT NULL,expires REAL NOT NULL,used INTEGER DEFAULT 0,extra_confirm INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,snapshot TEXT NOT NULL,created REAL NOT NULL,cancelled INTEGER DEFAULT 0);
@@ -77,6 +78,7 @@ def update_profile(uid,p):
         c.execute("UPDATE users SET profile=? WHERE id=?",(json.dumps(p),uid))
         c.execute("DELETE FROM previews WHERE user_id=?",(uid,))
         c.execute("DELETE FROM carts WHERE user_id=?",(uid,))
+        c.execute("DELETE FROM cart_policy WHERE user_id=?",(uid,))
     return p
 def eta(d,p):
     r=RESTAURANTS[d["restaurant_id"]]
@@ -125,6 +127,27 @@ def cart(c,uid,p):
     return {"items":items,"total":sum(x["subtotal"] for x in items),"eta_minutes":max((x["eta_minutes"] for x in items),default=0)}
 def view_cart(uid,p):
     with connection() as c:return cart(c,uid,p)
+def set_cart_policy(uid,effective,max_total=None,max_eta=None,max_spice=None):
+    """Only server-side chat orchestration sets temporary per-order constraints."""
+    policy={"diet":effective["diet"],"allergens":effective["allergens"],"max_total":max_total,"max_eta":max_eta,"max_spice":max_spice}
+    with transaction() as db:
+        db.execute("INSERT INTO cart_policy VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET policy=excluded.policy",(uid,json.dumps(policy)))
+        db.execute("DELETE FROM previews WHERE user_id=? AND used=0",(uid,))
+
+def check_cart_policy(db,uid,p,snapshot):
+    row=db.execute("SELECT policy FROM cart_policy WHERE user_id=?",(uid,)).fetchone()
+    if not row:return
+    policy=json.loads(row["policy"])
+    if policy["max_total"] is not None and snapshot["total"]>policy["max_total"]:
+        raise ValueError("That change would exceed your requested budget. Please choose a higher budget or fewer portions.")
+    for item in snapshot["items"]:
+        if not allowed(DISHES[item["id"]],p,policy["allergens"],policy["diet"]):
+            raise ValueError("That change would violate your requested dietary or allergen constraints.")
+        if policy["max_eta"] is not None and item["eta_minutes"]>policy["max_eta"]:
+            raise ValueError("That change would exceed your requested delivery time.")
+        if policy["max_spice"] is not None and item["spice_level"]>policy["max_spice"]:
+            raise ValueError("That dish is spicier than requested.")
+
 def add_to_cart(uid,p,dish_id,quantity=1,replace=False,remove=False):
     d=DISHES.get(dish_id)
     if not d: raise ValueError("Dish not found")
@@ -137,11 +160,14 @@ def add_to_cart(uid,p,dish_id,quantity=1,replace=False,remove=False):
         if new:c.execute("INSERT INTO carts VALUES(?,?,?) ON CONFLICT(user_id,dish_id) DO UPDATE SET quantity=excluded.quantity",(uid,dish_id,new))
         else:c.execute("DELETE FROM carts WHERE user_id=? AND dish_id=?",(uid,dish_id))
         c.execute("DELETE FROM previews WHERE user_id=? AND used=0",(uid,))
-        return cart(c,uid,p)
+        snapshot=cart(c,uid,p)
+        check_cart_policy(c,uid,p,snapshot)
+        return snapshot
 def preview_order(uid,p,high_value_confirmed=False):
     with transaction() as c:
         snapshot=cart(c,uid,p)
         if not snapshot["items"]:raise ValueError("Cart is empty")
+        check_cart_policy(c,uid,p,snapshot)
         if not all(allowed(DISHES[x["id"]],p) for x in snapshot["items"]):raise ValueError("Cart violates profile")
         if high_value_confirmed and snapshot["total"]>2000:
             previous=c.execute("SELECT id FROM previews WHERE user_id=? AND snapshot=? AND expires>? AND used=0 AND extra_confirm=0",(uid,json.dumps(snapshot,sort_keys=True),time.time())).fetchone()
@@ -154,6 +180,7 @@ def place_order(uid,p,confirmation_id,confirm_high_value=False):
         row=c.execute("SELECT * FROM previews WHERE id=? AND user_id=?",(confirmation_id,uid)).fetchone()
         if not row or row["used"] or row["expires"]<time.time():raise ValueError("Valid, unused confirmation id required")
         current=cart(c,uid,p)
+        check_cart_policy(c,uid,p,current)
         if json.dumps(current,sort_keys=True)!=row["snapshot"]:raise ValueError("Cart changed; preview again")
         if not current["items"] or not all(allowed(DISHES[x["id"]],p) for x in current["items"]):raise ValueError("Order violates safety rules")
         if current["total"]>2000 and not (confirm_high_value and row["extra_confirm"]):raise ValueError("High-value order requires separate confirmation and new preview")
@@ -161,6 +188,7 @@ def place_order(uid,p,confirmation_id,confirm_high_value=False):
         c.execute("INSERT INTO orders VALUES(?,?,?,?,0)",(oid,uid,json.dumps(current),time.time()))
         c.execute("UPDATE previews SET used=1 WHERE id=?",(confirmation_id,))
         c.execute("DELETE FROM carts WHERE user_id=?",(uid,))
+        c.execute("DELETE FROM cart_policy WHERE user_id=?",(uid,))
         return {"order_id":oid,"status":"PLACED",**current}
 def track_order(uid,order_id):
     with connection() as c:
