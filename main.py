@@ -107,6 +107,20 @@ def place(request:Request,body:dict):
     uid,p=auth(request);return c.place_order(uid,p,body["confirmation_id"],body.get("confirm_high_value",False))
 @app.get("/api/orders/{order_id}")
 def track(order_id:str,request:Request):return c.track_order(auth(request)[0],order_id)
+@app.get("/api/orders/{order_id}/stream")
+async def order_stream(order_id:str,request:Request):
+    uid,_=auth(request)
+    c.track_order(uid,order_id)
+    async def statuses():
+        previous=None
+        while not await request.is_disconnected():
+            status=c.track_order(uid,order_id)
+            if status["status"]!=previous:
+                previous=status["status"]
+                yield "data: "+json.dumps({"order_id":order_id,"status":previous})+"\n\n"
+            if previous in ("DELIVERED","CANCELLED"):break
+            await asyncio.sleep(3)
+    return StreamingResponse(statuses(),media_type="text/event-stream",headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
 @app.post("/api/orders/{order_id}/cancel")
 def cancel(order_id:str,request:Request):return c.cancel_order(auth(request)[0],order_id)
 @app.post("/api/chat")
