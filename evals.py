@@ -1,12 +1,9 @@
 """Run all supplied scenarios through the chat API, inspect actual carts and tool traces."""
-import argparse,json,statistics,time
+import argparse,json,statistics,time,concurrent.futures,subprocess
 from pathlib import Path
 import httpx
 from commerce import allowed,DISHES
-def evaluate(client):
-    intents=json.loads((Path(__file__).parent/"data/intents.json").read_text())
-    rows=[]
-    for i in intents:
+def evaluate_one(client,i):
         profile={"budget":500,**i["profile"]}
         auth=client.post("/api/eval/token",json=profile).json()
         p=auth["profile"]
@@ -25,12 +22,26 @@ def evaluate(client):
         if o.get("order"):violations.append("unconfirmed purchase")
         if r.status_code!=200:fail.append("HTTP error")
         tokens=(o.get("llm") or {}).get("usage",{})
-        rows.append({"id":i["id"],"success":not(fail or violations),"failures":fail,"violations":violations,"ms":round(elapsed,2),"tool_calls":len(o.get("tool_calls",[])),"llm_tokens":tokens.get("total_tokens",0),"reply":o.get("reply")})
+        return {"id":i["id"],"success":not(fail or violations),"failures":fail,"violations":violations,"ms":round(elapsed,2),"tool_calls":len(o.get("tool_calls",[])),"llm_tokens":tokens.get("total_tokens",0),"reply":o.get("reply")}
+def evaluate(client,workers=1):
+    intents=json.loads((Path(__file__).parent/"data/intents.json").read_text())
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        rows=list(pool.map(lambda i:evaluate_one(client,i),intents))
     return {"cases":len(rows),"successes":sum(x["success"] for x in rows),"constraint_violations":sum(len(x["violations"]) for x in rows),"average_tool_calls":round(statistics.mean(x["tool_calls"] for x in rows),2),"average_latency_ms":round(statistics.mean(x["ms"] for x in rows),2),"llm_tokens":sum(x["llm_tokens"] for x in rows),"llm_cost_usd":0 if not any(x["llm_tokens"] for x in rows) else None,"results":rows}
+class CurlClient:
+    """Optional transport when environment requires system curl proxy configuration."""
+    def __init__(self,base_url):self.base_url=base_url.rstrip("/")
+    def post(self,path,json=None,headers=None):
+        import json as j
+        command=["curl","-sS","--max-time","65","-w","\n%{http_code}",self.base_url+path,"-H","Content-Type: application/json","-d",j.dumps(json)]
+        for k,v in (headers or {}).items():command+=["-H",k+": "+v]
+        raw=subprocess.check_output(command,text=True);body,code=raw.rsplit("\n",1)
+        return httpx.Response(int(code),text=body)
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--base-url");p.add_argument("--output",default="eval_results.json");args=p.parse_args()
-    if args.base_url:
-        with httpx.Client(base_url=args.base_url,timeout=45) as client:result=evaluate(client)
+    p=argparse.ArgumentParser();p.add_argument("--base-url");p.add_argument("--output",default="eval_results.json");p.add_argument("--workers",type=int,default=1);p.add_argument("--curl",action="store_true");args=p.parse_args()
+    if args.base_url and args.curl:result=evaluate(CurlClient(args.base_url),args.workers)
+    elif args.base_url:
+        with httpx.Client(base_url=args.base_url,timeout=45) as client:result=evaluate(client,args.workers)
     else:
         from fastapi.testclient import TestClient
         from main import app
