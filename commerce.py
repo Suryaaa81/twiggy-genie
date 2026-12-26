@@ -203,3 +203,13 @@ def cancel_order(uid,order_id):
         if not row:raise ValueError("Order not found")
         if time.time()-row["created"]>=60:raise ValueError("Order already out for delivery")
         c.execute("UPDATE orders SET cancelled=1 WHERE id=?",(order_id,));return {"order_id":order_id,"status":"CANCELLED"}
+
+def usual_order(uid,p):
+    """Look up a past order without exposing another user's history."""
+    with connection() as db:
+        rows=db.execute("SELECT snapshot FROM orders WHERE user_id=? AND cancelled=0 ORDER BY created DESC LIMIT 10",(uid,)).fetchall()
+        for row in rows:
+            items=json.loads(row["snapshot"])["items"]
+            if items and all(allowed(DISHES[item["id"]],p) for item in items):
+                return items
+    return []
