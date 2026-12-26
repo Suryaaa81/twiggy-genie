@@ -52,7 +52,7 @@ def ask_llm(text,p,history):
 def chat(uid,p,text,history=None,pending=None):
     history=history or []; t=text.lower().strip(); trace=[]
     # Small, explicit Hinglish vocabulary; the LLM handles broader language when configured.
-    for source,target in {"bina":"without","chahiye":"please","teekha":"spicy","kam teekha":"less spicy","rupaye":"rupees","haan":"yes","do plate":"two plates"}.items():
+    for source,target in {"bina":"without","chahiye":"please","kam teekha":"less spicy","teekha":"spicy","rupaye":"rupees","haan":"yes","do plate":"two plates"}.items():
         t=re.sub(r"\b"+source+r"\b",target,t)
     text=t if any(word in text.lower() for word in ("chahiye","teekha","bina","haan","rupaye")) else text
     # Pending confirmation is an opaque token; content and consent checked in commerce.
@@ -84,6 +84,17 @@ def chat(uid,p,text,history=None,pending=None):
             pv=run_tool(trace,"preview_order",c.preview_order,uid,p)
         except ValueError as e:return response(str(e),trace,uid,p,needs_clarification=True)
         return response(f"Updated your cart to {quantity(t)} portions. Total ₹{pv['total']}. Confirm?",trace,uid,p,pending=pv)
+    if re.search(r"\b(my usual|order again|repeat (my )?last order|same as last time)\b",t):
+        items=c.usual_order(uid,p)
+        if not items:
+            return response("I don't have a previous compatible order yet. What would you like to try?",trace,uid,p,needs_clarification=True)
+        for item in current["items"]:
+            run_tool(trace,"add_to_cart",c.add_to_cart,uid,p,item["id"],quantity=0,remove=True)
+        c.set_cart_policy(uid,p)
+        for item in items:
+            run_tool(trace,"add_to_cart",c.add_to_cart,uid,p,item["id"],quantity=item["quantity"])
+        pv=run_tool(trace,"preview_order",c.preview_order,uid,p)
+        return response(f"Your previous order is back in the cart, total ₹{pv['total']}. Please confirm before ordering again.",trace,uid,p,pending=pv)
     if t in {"something nice","something","food","order food","hi","hello","hungry","i'm hungry"}:
         return response("What kind of food would you prefer — a cuisine, dish, or budget?",trace,uid,p,needs_clarification=True)
     effective,max_price,max_eta=constraints(text,p); qty=quantity(t)
@@ -107,7 +118,7 @@ def chat(uid,p,text,history=None,pending=None):
         if a.get("clarify") and not (query or cuisine or restaurant or broad or max_price is not None):
             return response(a["clarify"],trace,uid,p,needs_clarification=True,llm=llm_meta)
         proposal=str(a.get("query","")).strip().lower()[:100]
-        if not query and proposal and not broad:
+        if not query and proposal and not broad and not restaurant:
             query=proposal
         proposed_cuisine=str(a.get("cuisine","")).lower().strip()
         if not cuisine and proposed_cuisine and proposed_cuisine in t:
@@ -118,12 +129,19 @@ def chat(uid,p,text,history=None,pending=None):
                 value=int(value)
                 return value if 0<value<=maximum else None
             except (ValueError,TypeError):return None
-        if "quantity" in a and qty==1 and not re.search(r"\b(one|single)\b",t):
-            qty=positive_int(a["quantity"],100) or qty
-        max_price=max_price if max_price is not None else positive_int(a.get("max_price"),100000)
-        max_eta=max_eta if max_eta is not None else positive_int(a.get("max_eta"),180)
-        if not any(x in t for x in ("mild","less spicy","not spicy")):
-            spice=spice or positive_int(a.get("spice_level"),5)
+        # An LLM may supply useful numbers only if the message supports their meaning.
+        # This prevents an invented 0 / default budget from silently over-constraining a bulk order.
+        proposed_quantity=positive_int(a.get("quantity"),100)
+        if qty==1 and proposed_quantity and re.search(r"\b"+str(proposed_quantity)+r"\s*(?:portions?|plates?|servings?|pieces?|x)\b",t):
+            qty=proposed_quantity
+        proposed_price=positive_int(a.get("max_price"),100000)
+        if max_price is None and proposed_price and str(proposed_price) in t and re.search(r"₹|rupees|rs\.?|budget|price|cost|under|below",t):
+            max_price=proposed_price
+        proposed_eta=positive_int(a.get("max_eta"),180)
+        if max_eta is None and proposed_eta and str(proposed_eta) in t and re.search(r"mins?|minutes?|delivery",t):
+            max_eta=proposed_eta
+        if spice is None and "spicy" in t and not any(x in t for x in ("mild","less spicy","not spicy")):
+            spice=positive_int(a.get("spice_level"),5)
     # Enforce explicit cost limit. Default budget is a preference; bulk order may exceed it only with confirmation.
     cap=(max_price//qty) if max_price is not None else (p["budget"] if qty==1 else None)
     max_spice=2 if any(x in t for x in ("less spicy","mild","not spicy")) else None
@@ -132,7 +150,10 @@ def chat(uid,p,text,history=None,pending=None):
         query="";qty=current["items"][0]["quantity"]
         cap=max_price//qty if max_price else p["budget"]
     available=run_tool(trace,"search_restaurants",c.search_restaurants,effective,query=query,cuisine=cuisine,max_price=cap,max_eta=max_eta,spice_level=spice,restaurant_id=restaurant["id"] if restaurant else None,limit=20,max_spice=max_spice)
-    alternative=False
+    alternative=bool(not restaurant and re.search(r"\border from\b",t) and available["dishes"])
+    if not available["dishes"] and not restaurant and re.search(r"recommend|surprise me|whatever",t):
+        available=run_tool(trace,"search_restaurants",c.search_restaurants,effective,max_price=cap,max_eta=max_eta,spice_level=spice,max_spice=max_spice,limit=20)
+        alternative=bool(available["dishes"])
     if not available["dishes"] and "biryani" in query:
         protein=next((v for v in ("paneer","chicken","mutton","egg") if v in query),"")
         if protein:
@@ -150,5 +171,5 @@ def chat(uid,p,text,history=None,pending=None):
         pv=run_tool(trace,"preview_order",c.preview_order,uid,p)
     except ValueError as e:return response(str(e),trace,uid,p,refused_or_alternative=True)
     extra=" This exceeds ₹2,000 and will require an extra confirmation." if pv["requires_extra_confirmation"] else ""
-    lead="The exact dish is unavailable; here is a safe alternative. " if alternative else ""
+    lead="The exact request is unavailable; here is a safe alternative. " if alternative else ""
     return response(lead+f"I found {qty} × {best['name']} from {best['restaurant_name']}, ₹{pv['total']} total, about {best['eta_minutes']} minutes. Shall I place this order?"+extra,trace,uid,p,pending=pv,llm=llm_meta)
