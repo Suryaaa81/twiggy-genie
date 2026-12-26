@@ -19,6 +19,7 @@ flowchart TD
 - users: unique user id, email, salted PBKDF2 password hash, JSON profile
 - tokens: hashed bearer token, user id, expiry
 - carts: composite user id + dish id, quantity
+- cart_policy: one user id + temporary ordering constraints; checked by both cart mutation and order confirmation
 - previews: opaque id, user id, serialized cart snapshot, expiry, used flag, high-value confirmation flag
 - orders: order id, user id, immutable snapshot, created time, cancelled flag
 - restaurants / dishes: original IDs from catalogue.
@@ -31,4 +32,5 @@ flowchart TD
 5. ETA uses Haversine distance and assumed 20 km/h average travel speed plus prep minutes. City-centre coordinates are the fallback if exact coordinates are not supplied; no live traffic claim.
 6. Rather than directly invoking the transport from the browser, the browser and MCP functions call the same tested commerce service. The remote MCP transport supports external clients.
 7. Confirmation token is server-generated, short-lived, tied to cart snapshot and user, invalidated by edits. High value requires separate additional approval; no real payment.
-8. Token issuance is open by contest contract for evaluator profiling. Real production should rate-limit this endpoint, restrict demo token access and secure cross-site origin policies.
+8. Past orders can be retrieved only by the authenticated user, and the current profile is revalidated before repeating the order. A separate authenticated SSE stream pushes simulated status updates.
+9. Token issuance is open by contest contract for evaluator profiling. Real production should rate-limit this endpoint, restrict demo token access and secure cross-site origin policies.
