@@ -71,6 +71,12 @@ class Contract(unittest.TestCase):
         self.assertTrue(order)
         r=self.client.post("/api/chat",headers=h,json={"message":"my usual"}).json()
         self.assertTrue(r.get("pending"));self.assertFalse(r.get("order"));self.assertEqual(r["cart"]["items"][0]["id"],d["id"])
+    def test_llm_cuisine_guess_cannot_replace_diet_filter(self):
+        from unittest.mock import patch
+        h={"Authorization":"Bearer "+self.a}
+        with patch("agent.ask_llm",return_value=({"cuisine":"vegetarian","query":"vegetarian food","max_price":300},{"usage":{"total_tokens":15}})):
+            r=self.client.post("/api/chat",headers=h,json={"message":"spicy vegetarian food under 300"}).json()
+        self.assertTrue(r.get("pending"));self.assertLessEqual(r["cart"]["total"],300)
     def test_catalogue_untrusted_descriptions_omitted(self):
         res=self.tool(self.a,"search_restaurants",{})
         self.assertTrue(res["restaurants"])
