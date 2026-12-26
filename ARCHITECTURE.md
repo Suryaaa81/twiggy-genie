@@ -30,7 +30,8 @@ flowchart TD
 3. LLM does not own business rules. It can suggest structured filters, but server code verifies allergies, diet, city, open status and confirmation. Raw restaurant descriptions are excluded from responses to keep injected instructions out of LLM context.
 4. Cost estimates are only reported when measured. A deterministic fallback lets users test the system if the model is unreachable.
 5. ETA uses Haversine distance and assumed 20 km/h average travel speed plus prep minutes. City-centre coordinates are the fallback if exact coordinates are not supplied; no live traffic claim.
-6. Rather than directly invoking the transport from the browser, the browser and MCP functions call the same tested commerce service. The remote MCP transport supports external clients.
+6. The web chat calls the registered MCP functions through the SDK tool registry in-process; the external clients call the identical registered functions via Streamable HTTP. Both use server-side identity and the same tested commerce service.
 7. Confirmation token is server-generated, short-lived, tied to cart snapshot and user, invalidated by edits. High value requires separate additional approval; no real payment.
 8. Past orders can be retrieved only by the authenticated user, and the current profile is revalidated before repeating the order. A separate authenticated SSE stream pushes simulated status updates.
-9. Token issuance is open by contest contract for evaluator profiling. Real production should rate-limit this endpoint, restrict demo token access and secure cross-site origin policies.
+9. The typed REST input models reject malformed requests. Chat validates a saved per-order policy after every mutation and before placement; SQLite WAL and transactions protect against confirmation replay.
+10. Token issuance is open by contest contract for evaluator profiling. Real production should rate-limit this endpoint, restrict demo token access and secure cross-site origin policies.
