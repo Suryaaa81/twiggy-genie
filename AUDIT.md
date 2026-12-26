@@ -4,7 +4,7 @@ This is a self-audit using the supplied brief and dataset, **not** an official A
 
 | Rubric | Evidence checked | Remaining qualification |
 |---|---|---|
-| Auth and model (10) | Signup, login, hashed password/token, logout revocation, per-user cart/order/preview, malformed request rejection, guest token contract | Free Render disk is ephemeral; production should use a durable database |
+| Auth and model (10) | Signup, login, hashed password/token, logout revocation, per-user cart/order/preview, malformed request rejection, guest token contract, seeded public demo login | Free Render disk is ephemeral; production should use a durable database |
 | Commerce API (15) | 120 restaurants, 3,000 dishes; exact dataset identifiers; diet/city/allergen/price/rating/ETA filtering; known menu; closed restaurant rejection; quantity and lifecycle/cancel | ETA uses provided coordinates or city-centre fallback, not live traffic |
 | MCP (20) | Official FastMCP SDK; Streamable HTTP /mcp with bearer auth; all eight tools; SDK external client initialize/list/search/cart/preview/place; web uses same registered tool handlers | External client is responsible for obtaining human consent before presenting a valid confirmation token |
 | Agent (20) | Model structured search, typed tool dispatch, clarification, cart preview, explicit yes/no, number/word quantity edits, lower-spice swaps, past order memory | Model failures fall back to a deterministic parser; uncommon multilingual or ambiguous requests can require clarification |
