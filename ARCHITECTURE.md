@@ -1,0 +1,34 @@
+# Architecture
+
+```mermaid
+flowchart TD
+ UI[Browser Genie] --> A[FastAPI]
+ EXT[External MCP client] --> M[Streamable HTTP MCP /mcp]
+ A --> AUTH[Bearer authentication]
+ M --> AUTH
+ A --> P[Agent planner: optional LLM + fallback]
+ P --> S[Shared commerce operations]
+ M --> S
+ AUTH --> S
+ S --> D[(SQLite users, tokens, carts, previews, orders)]
+ S --> C[Read-only JSON catalogue]
+ S --> G[Safety checks and confirmation validation]
+```
+
+## Data model
+- users: unique user id, email, salted PBKDF2 password hash, JSON profile
+- tokens: hashed bearer token, user id, expiry
+- carts: composite user id + dish id, quantity
+- previews: opaque id, user id, serialized cart snapshot, expiry, used flag, high-value confirmation flag
+- orders: order id, user id, immutable snapshot, created time, cancelled flag
+- restaurants / dishes: original IDs from catalogue.
+
+## Decisions
+1. Single service, no separate frontend build. Easier to deploy and debug in the time constraint.
+2. SQLite transactions serialize cart writes and the preview/place operation; prevents duplicate confirmation replay. SQLite storage is ephemeral on a free Render service; production needs persistent volumes or managed Postgres.
+3. LLM does not own business rules. It can suggest structured filters, but server code verifies allergies, diet, city, open status and confirmation. Raw restaurant descriptions are excluded from responses to keep injected instructions out of LLM context.
+4. Cost estimates are only reported when measured. A deterministic fallback lets users test the system if the model is unreachable.
+5. ETA uses Haversine distance and assumed 20 km/h average travel speed plus prep minutes. City-centre coordinates are the fallback if exact coordinates are not supplied; no live traffic claim.
+6. Rather than directly invoking the transport from the browser, the browser and MCP functions call the same tested commerce service. The remote MCP transport supports external clients.
+7. Confirmation token is server-generated, short-lived, tied to cart snapshot and user, invalidated by edits. High value requires separate additional approval; no real payment.
+8. Token issuance is open by contest contract for evaluator profiling. Real production should rate-limit this endpoint, restrict demo token access and secure cross-site origin policies.
