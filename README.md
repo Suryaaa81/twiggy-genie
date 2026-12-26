@@ -31,7 +31,7 @@ Use the returned `token` as `Authorization: Bearer <token>` with the Streamable 
 - track_order
 - cancel_order
 
-An order preview token is bound to the user and exact cart, expires after 10 minutes, and is single-use. High-value orders require a second confirmation. The browser uses the same commerce operations as the MCP tools. 
+An order preview token is bound to the user and exact cart, expires after 10 minutes, and is single-use. High-value orders require a second confirmation. The browser uses the same commerce operations as the MCP tools. Temporary per-order diet, allergen, budget, spice and ETA constraints persist across quantity changes. 
 
 ## Evaluation
 ```bash
@@ -39,7 +39,7 @@ python -m unittest discover -s tests
 python evals.py
 # Against deployment: python evals.py --base-url https://YOUR-RENDER-SERVICE.onrender.com
 ```
-Local fallback-mode run, 40 supplied intents: **38 successes (95%)**, **0 constraint violations**, mean **1.98 tool calls**, mean **3.86 ms** API latency, **0 LLM tokens / $0 model cost** (no external model called). Two dessert cases returned a safe refusal because no suitable dessert was available locally; these are counted as failures, not silently treated as successes. All five contract tests passed. A real MCP Python SDK client initialized and listed all 8 tools and successfully searched the catalogue over HTTP. Raw per-case results in `eval_results.json`. LLM-mode and live-deployment results still need to be measured separately; latency on free hosting will differ.
+Local fallback-mode run, 40 supplied intents: **38 successes (95%)**, **0 constraint violations**, mean **1.98 tool calls**, mean **4.34 ms** API latency, **0 LLM tokens / $0 model cost** (no external model called). Two dessert cases returned a safe refusal because no suitable dessert was available locally; these are counted as failures, not silently treated as successes. All eight contract tests passed, including cart-budget rollback, profile-specific order memory and omitted untrusted catalogue descriptions. A real MCP Python SDK client initialized and listed all 8 tools and successfully searched the catalogue over HTTP. Raw per-case results in `eval_results.json`. Production LLM tool planning was verified with non-zero Gemini token usage. Initial live run: 35/40 passes, 0 constraint violations, 1.82 mean tool calls, 5302.32 ms mean chat latency, 7,342 reported model tokens. Actual billed cost was not available (do not fabricate it). The planner was then tightened to reject unsupported inferred constraints. See `live_eval_results.json` for the initial production run; network latency and provider rate limits differ from local fallback mode.
 
 ## Feature status
 - M1: sign-up, login, per-user token, editable profile and cart isolation.
@@ -49,11 +49,14 @@ Local fallback-mode run, 40 supplied intents: **38 successes (95%)**, **0 constr
 - M5: server-side diet and allergen enforcement, closed restaurant restrictions, high-value second confirmation, prompt injection defence (raw descriptions are never exposed to the LLM), one-use preview.
 - M6: reproducible evaluation on all 40 examples.
 - G1: streamed application messages and visible tool trace (tokens are chunked from completed reply, not provider token streaming).
-- G3: order-status polling in cart panel (not push into chat).
+- G2: prior-order memory (say "my usual", revalidates the saved order and previews it before confirmation).
+- G3: authenticated order-status SSE stream updates the order panel and chat.
 - Basic Hinglish keyword mapping; full Hinglish comprehension depends on LLM.
 - No voice, shared group orders or payment integration.
 
 ## Deployment
+Public demonstration: https://twiggy-genie-cv89.onrender.com.
+
 Render: create a Python web service from this GitHub repository, using the build/start commands in `render.yaml`; set LLM_API_KEY in the service environment. Free service may cold-start or lose local SQLite writes on restarts; use persistent storage or a managed database for durable accounts/cart history. The catalogue is always seeded from the included files. Live link must be tested in incognito and remain available through Jan 31.
 
 ## AI usage log
